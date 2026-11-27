@@ -1,83 +1,114 @@
-﻿using Dalamud.Game.Addon.Lifecycle;
+﻿using System;
+using Dalamud.Game.Addon.Lifecycle;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AcquisitionDate.Services.Interfaces;
 using AcquisitionDate.Database.Interfaces;
 using Acquisition.PetNicknames.Hooking;
-using AcquiryDate.PetNicknames.Services.ServiceWrappers.Interfaces;
 using AcquisitionDate.Database.Enums;
+using AcquisitionDate.Nodes;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
+using Lumina.Excel.Sheets;
 
 namespace AcquisitionDate.Hooking.Hooks.ATKHooks;
 
 internal unsafe class MinionWindowHook : DateTextHook
 {
-    const uint customDateTextNodeID = 800;
-
-    AtkTextNode* tNode;
-
+    private const int SelectedModeIndex   = 493;
+    private const int SelectedMinionIndex = 495;
+    
+    private MinionGuideDateResNode? _minionGuideDateResNode;
+    
     public MinionWindowHook(IDatabase database, IAcquisitionServices services)
         : base(database, services)
         { }
 
     public override void Init()
     {
-        PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PostRefresh, "MinionNoteBook", HookDetour);
+        PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize,      "MinionNoteBook", OnFinalize);
+        PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PostReceiveEvent, "MinionNoteBook", OnReceiveEvent);
+        PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PostSetup,        "MinionNoteBook", OnSetup);
     }
-
-    protected override IDatableList GetList(IDatableData userData) 
-        => userData.GetDateList(AcquirableDateType.Minion);
-    
-    protected override bool HandleConfig(Configuration configuration)
-        => configuration.DrawDatesOnMinionNotebook;
 
     protected override void OnDispose()
     {
-        TrySafeInvalidateUIElement(ref tNode);
+        PluginHandlers.AddonLifecycle.UnregisterListener(OnFinalize);
+        PluginHandlers.AddonLifecycle.UnregisterListener(OnReceiveEvent);
+        PluginHandlers.AddonLifecycle.UnregisterListener(OnSetup);
     }
+    
+    protected override bool HandleConfig(Configuration configuration) 
+        => configuration.DrawDatesOnMinionNotebook;
+    
+    private void OnSetup(AddonEvent addonEvent, AddonArgs addonArgs)
+    {
+        _minionGuideDateResNode = new MinionGuideDateResNode();
+        _minionGuideDateResNode.AttachNode((AtkUnitBase*)addonArgs.Addon.Address);
+    }
+    
+    private void OnFinalize(AddonEvent addonEvent, AddonArgs addonArgs)
+    {
+        _minionGuideDateResNode?.Dispose();
+        _minionGuideDateResNode = null;
+    }
+    
+    private void OnReceiveEvent(AddonEvent addonEvent, AddonArgs addonArgs)
+    {
+        if (_minionGuideDateResNode == null)
+        {
+            return;
+        }
+     
+        _minionGuideDateResNode.IsVisible = false;
+        
+        AtkUnitBase* minionNoteBook = (AtkUnitBase*)addonArgs.Addon.Address;
+        
+        if (minionNoteBook == null)
+        {
+            return;
+        }
+        
+        Span<AtkValue> values       = minionNoteBook->AtkValuesSpan;
+        int            valuesLength = values.Length;
+        
+        if (valuesLength <= SelectedMinionIndex)
+        {
+            return;
+        }
+        
+        uint selectedMinionIndex = values[SelectedMinionIndex].UInt;
+        
+        if (selectedMinionIndex >= 30)
+        {
+            return;
+        }
+        
+        uint starterIndex = 8;
+        uint listSpacer   = 8;
+        
+        if (values[SelectedModeIndex].UInt == 3)
+        {
+            starterIndex = 251;
+            listSpacer   = 8;
+        }
+        
+        uint       selectedMinion = values[(int)(starterIndex + (listSpacer * selectedMinionIndex))].UInt;
+        Companion? companion      = Services.Sheets.GetCompanion(selectedMinion);
+        
+        if (companion == null)
+        {
+            return;
+        }
+        
+        bool draw = DrawDateString(_minionGuideDateResNode.DateTextNode, DrawTextFlags.None, AcquirableDateType.Minion, companion.Value.RowId);
+        
+        _minionGuideDateResNode.IsVisible = draw;
+    }
+    
+    // TODO: REMOVE VVV
+    
+    protected override IDatableList GetList(IDatableData userData) 
+        => userData.GetDateList(AcquirableDateType.Minion);
 
     protected override unsafe void OnHookDetour(BaseNode baseNode, ref AtkUnitBase* baseAddon)
-    {
-        AtkTextNode* titleNode = baseNode.GetNode<AtkTextNode>(67);
-        if (titleNode == null) return;
-
-        AtkTextNode* descriptionNode = baseNode.GetNode<AtkTextNode>(68);
-        if (descriptionNode == null) return;
-
-        tNode = baseNode.GetNode<AtkTextNode>(customDateTextNodeID);
-        if (tNode == null)
-        {
-            tNode = CreateTextNode(customDateTextNodeID);
-            if (tNode == null) return;
-
-            MergeTextBetweenElements(tNode, &titleNode->AtkResNode, &descriptionNode->AtkResNode, &baseAddon->UldManager);
-
-            tNode->SetYFloat(-27);
-            tNode->SetXFloat(309);
-
-            tNode->TextColor = titleNode->TextColor;
-            tNode->EdgeColor = titleNode->EdgeColor;
-            tNode->BackgroundColor = titleNode->BackgroundColor;
-        }
-
-        uint minionID = 0;
-
-        // Instead of reading text I use hover ID because Pet Nicknames LMAOOOO
-        PluginHandlers.PluginLog.Verbose($"Clicked minion: {(ushort)PluginHandlers.GameGui.HoveredAction.ActionId}");
-        IPetSheetData? acquiredPet = Services.Sheets.GetCompanion((ushort)PluginHandlers.GameGui.HoveredAction.ActionId);
-        
-        if (acquiredPet != null)
-        {
-            minionID = (uint)acquiredPet.ID;
-        }
-
-        PluginHandlers.PluginLog.Verbose($"Minion Notebook notebook clicked ID: {minionID}");
-
-        if (DrawDate(tNode, minionID, showAlt: false, stillDraw: true))
-        {
-            GiveTooltip(baseAddon, tNode, minionID);
-        }
-        else
-        {
-            ClearOldTooldtips();
-        }
-    }
+        { }
 }

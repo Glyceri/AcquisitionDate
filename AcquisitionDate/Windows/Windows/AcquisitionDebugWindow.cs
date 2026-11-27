@@ -92,17 +92,15 @@ internal class AcquisitionDebugWindow : AcquisitionWindow
             document.LoadHtml(parseText);
             PluginHandlers.PluginLog.Verbose($"Try Parse:\n{document.DocumentNode.InnerHtml}");
             Parser.ItemPageDataParser.SetPageLanguage(currentRegion);
-            Parser.ItemPageDataParser.SetGetIDFunc(GetID);
+            Parser.ItemPageDataParser.SetGetIDFunc(GetCompanionIdFromName);
             Parser.ItemPageDataParser.SetListIconName("minion");
             Parser.ItemPageDataParser.Parse(document.DocumentNode, OnSuccess, OnFailure);
         }
     }
 
-    uint? GetID(string name)
-    {
-        return Services.Sheets.GetCompanionByName(name)?.ID ?? null;
-    }
-
+    private uint? GetCompanionIdFromName(string name) 
+        => Services.Sheets.GetCompanionByName(name)?.RowId;
+    
     void OnSuccess(ItemData itemData)
     {
         PluginHandlers.PluginLog.Verbose($"New Item Data: {itemData.ItemID}, {itemData.AchievedDate}");
@@ -161,7 +159,7 @@ internal class AcquisitionDebugWindow : AcquisitionWindow
                 ImGui.Indent();
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Achievement), "Achievements", (id) => Services.Sheets.GetAchievementByID(id)?.Name.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Quest), "Quests", (id) => Services.Sheets.GetQuest(id)?.Name.ExtractText() ?? "[Unknown]");
-                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Minion), "Minions", (id) => Services.Sheets.GetCompanion((ushort)id)?.BaseSingular ?? "[Unknown]");
+                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Minion), "Minions", (id) => Services.Sheets.GetCompanion((ushort)id)?.Singular.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Mount), "Mounts", (id) => Services.Sheets.GetMountByID(id)?.Singular.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.ClassLVL), "Levels", (id) => $"{id}");
 

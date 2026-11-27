@@ -1,10 +1,7 @@
-using AcquiryDate.PetNicknames.Services.ServiceWrappers.Interfaces;
+using System;
 using AcquisitionDate.Services.Interfaces;
-using Dalamud.Utility;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
-using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -12,8 +9,6 @@ namespace AcquisitionDate.Services.Wrappers;
 
 internal class SheetsWrapper : ISheets
 {
-    readonly List<IPetSheetData> petSheetCache = new List<IPetSheetData>();
-
     public Quest[] AllQuests => Quests.ToArray();
     public Item[] AllItems => Items.ToArray();
     public Achievement[] AllAchievements => Achievements.ToArray();
@@ -58,42 +53,6 @@ internal class SheetsWrapper : ISheets
         Orchestrions                = PluginHandlers.DataManager.GetExcelSheet<Orchestrion>();
         Emotes                      = PluginHandlers.DataManager.GetExcelSheet<Emote>();
         JournalCategories           = PluginHandlers.DataManager.GetExcelSheet<JournalCategory>();
-        
-        SetupSheetDataCache();
-    }
-
-    void SetupSheetDataCache()
-    {
-        foreach (Companion companion in Companions)
-        {
-            if (!companion.Model.IsValid) continue;
-
-            ModelChara? model = companion.Model.ValueNullable;
-            if (model == null) continue;
-
-            uint companionIndex = companion.RowId;
-            int modelID = (int)model.Value.RowId;
-            int legacyModelID = (int)model.Value.Model;
-
-            if (legacyModelID == 0) continue;
-
-            string singular = companion.Singular.ExtractText();
-
-            if (singular.IsNullOrWhitespace()) continue;
-
-            singular = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(singular);
-
-            string plural = companion.Plural.ExtractText();
-            uint icon = companion.Icon;
-
-            sbyte pronoun = companion.Pronoun;
-
-            uint raceID = companion.MinionRace.ValueNullable?.RowId ?? 0;
-            string raceName = companion.MinionRace.ValueNullable?.Name.ExtractText() ?? string.Empty;
-            string behaviourName = companion.Behavior.ValueNullable?.Name.ExtractText() ?? string.Empty;
-
-            petSheetCache.Add(new PetSheetData(companionIndex, modelID, legacyModelID, icon, raceName, raceID, behaviourName, pronoun, singular, plural, singular, companionIndex));
-        }
     }
 
     public Adventure? GetAdventureByIndex(uint index)
@@ -134,43 +93,15 @@ internal class SheetsWrapper : ISheets
         return null;
     }
 
-    public IPetSheetData? GetCompanion(ushort ID)
-    {
-        foreach (IPetSheetData companion in petSheetCache)
-        {
-            if (companion.ID != ID) continue;
+    public Companion? GetCompanion(uint id)
+        => Companions.GetRowOrDefault(id);
 
-            return companion;
-        }
+    public Companion? GetCompanionByIcon(uint icon)
+        => Companions.FirstOrDefault(c => c.Icon == icon);
 
-        return null;
-    }
-
-    public IPetSheetData? GetCompanionByIcon(uint icon)
-    {
-        foreach (IPetSheetData companion in petSheetCache)
-        {
-            if (companion.Icon != icon) continue;
-
-            return companion;
-        }
-
-        return null;
-    }
-
-    public IPetSheetData? GetCompanionByName(string name)
-    {
-        int sheetCount = petSheetCache.Count;
-        for (int i = 0; i < sheetCount; i++)
-        {
-            IPetSheetData pet = petSheetCache[i];
-            if (!pet.IsPet(name)) continue;
-            return pet;
-        }
-
-        return null;
-    }
-
+    public Companion? GetCompanionByName(string name)
+        => Companions.FirstOrDefault(c => string.Equals(c.Singular.ExtractText(), name, StringComparison.InvariantCultureIgnoreCase));
+    
     public Achievement? GetAchievement(string name)
     {
         string betterName = Regex.Replace(name, @"[\r\n]+", string.Empty);

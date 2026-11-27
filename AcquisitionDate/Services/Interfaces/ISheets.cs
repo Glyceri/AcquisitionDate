@@ -1,4 +1,3 @@
-using AcquiryDate.PetNicknames.Services.ServiceWrappers.Interfaces;
 using Lumina.Excel.Sheets;
 
 namespace AcquisitionDate.Services.Interfaces;
@@ -22,9 +21,11 @@ internal interface ISheets
     Quest? GetQuest(uint id);
     Achievement? GetAchievement(string name);
     Achievement? GetAchievementByID(uint id);
-    IPetSheetData? GetCompanion(ushort ID);
-    IPetSheetData? GetCompanionByIcon(uint icon);
-    IPetSheetData? GetCompanionByName(string name);
+    
+    Companion? GetCompanion(uint id);
+    Companion? GetCompanionByIcon(uint icon);
+    Companion? GetCompanionByName(string name);
+    
     Mount? GetMountByName(string name);
     Mount? GetMountByID(uint id);
     Glasses? GetGlassesByName(string name);
