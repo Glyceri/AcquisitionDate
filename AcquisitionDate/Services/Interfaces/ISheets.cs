@@ -27,7 +27,8 @@ internal interface ISheets
     Companion? GetCompanionByName(string name);
     
     Mount? GetMountByName(string name);
-    Mount? GetMountByID(uint id);
+    Mount? GetMount(uint id);
+    
     Glasses? GetGlassesByName(string name);
     Glasses? GetGlassesById(uint id);
     Glasses? GetGlassesByIconId(uint iconId);

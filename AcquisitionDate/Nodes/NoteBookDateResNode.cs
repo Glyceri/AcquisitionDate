@@ -5,15 +5,15 @@ using KamiToolKit.Nodes;
 
 namespace AcquisitionDate.Nodes;
 
-internal class MinionGuideDateResNode : ResNode
+internal class NoteBookDateResNode : ResNode
 {
     public readonly TextNode LabelNode;
     public readonly TextNode DateTextNode;
     
-    public MinionGuideDateResNode()
+    public NoteBookDateResNode()
     {
         Size      = new Vector2(280, 14);
-        Position  = new Vector2(550, 42);
+        Position  = new Vector2(555, 42);
         
         LabelNode = new TextNode
         {

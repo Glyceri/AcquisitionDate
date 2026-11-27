@@ -257,17 +257,8 @@ internal class SheetsWrapper : ISheets
         return null;
     }
 
-    public Mount? GetMountByID(uint id)
-    {
-        foreach (Mount mount in Mounts)
-        {
-            if (mount.RowId != id) continue;
-
-            return mount;
-        }
-
-        return null;
-    }
+    public Mount? GetMount(uint id)
+        => Mounts.GetRowOrDefault(id);
 
     public Orchestrion? GetOrchestrionByID(uint id)
     {
