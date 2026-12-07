@@ -10,7 +10,7 @@ internal class MountWindowHook : NoteBookWindowHook<Mount>
 {
     public MountWindowHook(IDatabase database, IAcquisitionServices services) 
         : base(database, services)
-    { }
+        { }
 
     protected override string NoteBookAddonName
         => "MountNoteBook";
@@ -23,4 +23,7 @@ internal class MountWindowHook : NoteBookWindowHook<Mount>
     
     protected override string? GetName(Mount? value)
         => value?.Singular.ExtractText();
+    
+    protected override bool HandleConfig(Configuration config)
+        => config.DrawDatesOnMountNotebook;
 }

@@ -1,5 +1,4 @@
 using System;
-using Acquisition.PetNicknames.Hooking;
 using AcquisitionDate.Database.Enums;
 using AcquisitionDate.Database.Interfaces;
 using AcquisitionDate.Nodes;
@@ -33,7 +32,7 @@ internal abstract unsafe class NoteBookWindowHook<T> : DateTextHook
         PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PostSetup,   NoteBookAddonName, OnSetup);
     }
 
-    protected override void OnDispose()
+    public override void Dispose()
     {
         PluginHandlers.AddonLifecycle.UnregisterListener(OnFinalize);
         PluginHandlers.AddonLifecycle.UnregisterListener(OnReceiveEvent);
@@ -42,9 +41,6 @@ internal abstract unsafe class NoteBookWindowHook<T> : DateTextHook
     
     protected abstract T? GetValue(uint index);
     protected abstract string? GetName(T? value);
-    
-    protected override bool HandleConfig(Configuration configuration) 
-        => configuration.DrawDatesOnMinionNotebook;
     
     private void OnSetup(AddonEvent addonEvent, AddonArgs addonArgs)
     {
@@ -112,12 +108,4 @@ internal abstract unsafe class NoteBookWindowHook<T> : DateTextHook
         
         _noteBookDateResNode.IsVisible = draw;
     }
-    
-    // TODO: REMOVE VVV
-    
-    protected override IDatableList GetList(IDatableData userData) 
-        => userData.GetDateList(AcquirableDateType);
-
-    protected override void OnHookDetour(BaseNode baseNode, ref AtkUnitBase* baseAddon)
-        { }
 }

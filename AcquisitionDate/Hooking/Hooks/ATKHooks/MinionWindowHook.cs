@@ -23,4 +23,7 @@ internal class MinionWindowHook : NoteBookWindowHook<Companion>
 
     protected override string? GetName(Companion? value)
         => value?.Singular.ExtractText();
+
+    protected override bool HandleConfig(Configuration config)
+        => config.DrawDatesOnMinionNotebook;
 }

@@ -2,7 +2,6 @@ using Dalamud.Game.Addon.Lifecycle;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AcquisitionDate.Services.Interfaces;
 using AcquisitionDate.Database.Interfaces;
-using Acquisition.PetNicknames.Hooking;
 using AcquisitionDate.Database.Enums;
 using AcquisitionDate.Nodes;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
@@ -25,7 +24,7 @@ internal unsafe class FishGuideWindowHook : DateTextHook
         PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PostRequestedUpdate, "FishGuide2", OnPostRequest);
     }
 
-    protected override void OnDispose() 
+    public override void Dispose()
     {
         PluginHandlers.AddonLifecycle.UnregisterListener(OnSetup);
         PluginHandlers.AddonLifecycle.UnregisterListener(OnFinalize);
@@ -94,11 +93,4 @@ internal unsafe class FishGuideWindowHook : DateTextHook
         
         return 0;
     }
-    
-    
-    protected override IDatableList GetList(IDatableData userData) 
-        => userData.GetDateList(AcquirableDateType.Fishing);
-    
-    protected override unsafe void OnHookDetour(BaseNode baseNode, ref AtkUnitBase* baseAddon)
-        { }
 }

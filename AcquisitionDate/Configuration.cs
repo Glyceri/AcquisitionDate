@@ -13,48 +13,48 @@ internal class Configuration : IPluginConfiguration
 {
     public int Version { get; set; } = 1;
 
-    public int DateType = 0;
-    public int AcquisitionLanuage = 1;
+    public int  DateType             = 0;
+    public int  AcquisitionLanuage   = 1; // LOL typo
     public bool ShowPlaceholderDates = true;
-    public int FetchDelaySeconds = 0;
-    public bool ShowDatesFromAlts = true;
+    public int  FetchDelaySeconds    = 0;
+    public bool ShowDatesFromAlts    = true;
 
     // UI
 
     public bool quickButtonsToggle = true;
-    public bool showKofiButton = true;
+    public bool showKofiButton     = true;
 
     // Game Elements
 
-    public bool DrawDatesOnAchievements = true;
-    public bool DrawDatesOnLevelScreen = true;
-    public bool DrawDatesOnCutsceneReplay = true;
-    public bool DrawDatesOnEorzeaIncognita = true;
-    public bool DrawDatesOnFishGuide = true;
-    public bool DrawDatesOnGlassesSelect = true;
-    public bool DrawDatesOnMinionNotebook = true;
-    public bool DrawDatesOnMountNotebook = true;
-    public bool DrawDatesOnOrchestrion = true;
-    public bool DrawDatesOnFashionSelect = true;
-    public bool DrawDatesOnQuestJournal = true;
-    public bool DrawDatesOnDutyFinder = true;
+    public bool DrawDatesOnAchievements     = true;
+    public bool DrawDatesOnLevelScreen      = true;
+    public bool DrawDatesOnCutsceneReplay   = true;
+    public bool DrawDatesOnEorzeaIncognita  = true;
+    public bool DrawDatesOnFishGuide        = true;
+    public bool DrawDatesOnGlassesSelect    = true;
+    public bool DrawDatesOnMinionNotebook   = true;
+    public bool DrawDatesOnMountNotebook    = true;
+    public bool DrawDatesOnOrchestrion      = true;
+    public bool DrawDatesOnFashionSelect    = true;
+    public bool DrawDatesOnQuestJournal     = true;
+    public bool DrawDatesOnDutyFinder       = true;
 
     // End Game Elements
 
     // ------------------------- Debug SETTINGS --------------------------
-    public bool debugModeActive = false;
+    public bool debugModeActive        = false;
     public bool openDebugWindowOnStart = false;
-    public int lastActiveDevTab = 0;
+    public int  lastActiveDevTab       = 0;
 
     public SerializableUser[]? SerializableUsers { get; set; } = null;
 
     #region HELPERS
 
     [JsonIgnore]
-    IDatabase? Database;
+    private IDatabase? Database;
 
     [JsonIgnore]
-    bool hasSetUp = false;
+    private bool hasSetUp = false;
 
     public void Initialise(IDatabase database)
     {
@@ -173,36 +173,6 @@ internal class Configuration : IPluginConfiguration
         $"5s",
     ];
     
-    [Serializable]
-    public class ListSetting
-    {
-        public bool ShowDates = true;
-        public bool ShowPlaceholder;
-        
-        [JsonConstructor]
-        public ListSetting(bool showDates, bool showPlaceholder)
-        {
-            ShowDates       = showDates;
-            ShowPlaceholder = showPlaceholder;
-        }
-        
-        public ListSetting(bool defaultShowPlaceholder = true)
-        {
-            ShowPlaceholder = defaultShowPlaceholder;
-        }
-    }
-    
-    [Serializable]
-    public class AltListSetting : ListSetting
-    {
-        public bool ShowAltData;
-        
-        [JsonConstructor]
-        public AltListSetting(bool showAltData = true)
-        {
-            ShowAltData = showAltData;
-        }
-    }
-    
+   
     #endregion
 }

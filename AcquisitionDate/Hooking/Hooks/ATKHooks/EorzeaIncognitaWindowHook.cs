@@ -2,7 +2,6 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AcquisitionDate.Services.Interfaces;
 using AcquisitionDate.Database.Interfaces;
-using Acquisition.PetNicknames.Hooking;
 using AcquisitionDate.Database.Enums;
 using AcquisitionDate.Nodes;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
@@ -24,7 +23,7 @@ internal unsafe class EorzeaIncognitaWindowHook : DateTextHook
         PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize,        "AdventureNoteBook", OnFinalize);
     }
 
-    protected override void OnDispose() 
+    public override void Dispose()
     {
         PluginHandlers.AddonLifecycle.UnregisterListener(OnRequestedUpdate);
         PluginHandlers.AddonLifecycle.UnregisterListener(OnFinalize);
@@ -59,13 +58,4 @@ internal unsafe class EorzeaIncognitaWindowHook : DateTextHook
     
     protected override bool HandleConfig(Configuration configuration) 
         => configuration.DrawDatesOnEorzeaIncognita;
-    
-    
-    // TODO: REMOVE
-    
-    protected override IDatableList GetList(IDatableData userData) 
-        => userData.GetDateList(AcquirableDateType.Incognita);
-    
-    protected override unsafe void OnHookDetour(BaseNode baseNode, ref AtkUnitBase* baseAddon)
-        { }
 }

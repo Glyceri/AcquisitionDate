@@ -220,17 +220,7 @@ internal class SheetsWrapper : ISheets
         => Ornaments.GetRowOrDefault(id);
     
     public Orchestrion? GetOrchestrionByName(string name)
-    {
-        foreach (Orchestrion orchestrion in Orchestrions)
-        {
-            string mName = orchestrion.Name.ExtractText();
-            if (!mName.Equals(name, System.StringComparison.InvariantCultureIgnoreCase)) continue;
-
-            return orchestrion;
-        }
-
-        return null;
-    }
+        => Orchestrions.FirstOrDefault(o => string.Equals(name, o.Name.ExtractText(), StringComparison.InvariantCultureIgnoreCase));
 
     public ContentFinderCondition? GetContentFinderConditionByName(string name)
     {

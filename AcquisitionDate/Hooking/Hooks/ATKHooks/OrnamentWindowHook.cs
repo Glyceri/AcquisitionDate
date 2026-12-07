@@ -2,7 +2,6 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AcquisitionDate.Services.Interfaces;
 using AcquisitionDate.Database.Interfaces;
-using Acquisition.PetNicknames.Hooking;
 using Lumina.Excel.Sheets;
 using AcquisitionDate.Database.Enums;
 using AcquisitionDate.Hooking.Structs;
@@ -27,7 +26,7 @@ internal unsafe class OrnamentWindowHook : DateTextHook
         PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PostSetup,        "OrnamentNoteBook", OnSetup);
     }
 
-    protected override void OnDispose()
+    public override void Dispose()
     {
         PluginHandlers.AddonLifecycle.UnregisterListener(OnFinalize);
         PluginHandlers.AddonLifecycle.UnregisterListener(OnReceiveEvent);
@@ -88,12 +87,4 @@ internal unsafe class OrnamentWindowHook : DateTextHook
         
         _ornamentSelectDateResNode.IsVisible = draw;
     }
-    
-    // TODO: REMOVE VVV
-    
-    protected override IDatableList GetList(IDatableData userData) 
-        => userData.GetDateList(AcquirableDateType.Facewear);
-
-    protected override unsafe void OnHookDetour(BaseNode baseNode, ref AtkUnitBase* baseAddon)
-        { }
 }

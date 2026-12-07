@@ -14,10 +14,11 @@ internal class HookHandler : IHookHandler
 {
     public IUnlocksHook UnlocksHook { get; private set; } = null!;
 
-    readonly IAcquisitionServices Services;
-    readonly IDirtyListener DirtyListener;
-    readonly IDatabase Database;
-
+    private readonly IAcquisitionServices   Services;
+    private readonly IDirtyListener         DirtyListener;
+    private readonly IDatabase              Database;
+    private readonly List<IHookableElement> _hookableElements = [];
+    
     public HookHandler(IAcquisitionServices services, IDatabase database, IDirtyListener dirtyListener)
     {
         Services      = services;
@@ -25,9 +26,10 @@ internal class HookHandler : IHookHandler
         DirtyListener = dirtyListener;
 
         _Register();
+        Init();
     }
 
-    void _Register()
+    private void _Register()
     {
         Register(new AchievementWindowHook(Database, Services));
         Register(new QuestJournalWindowHook(Database, Services));
@@ -40,20 +42,27 @@ internal class HookHandler : IHookHandler
         Register(new OrnamentWindowHook(Database, Services));
         Register(new GlassSelectWindowHook(Database, Services));
         Register(new OrchestrionWindowHook(Database, Services));
+        Register(new OrchestrionInnWindowHook(Database, Services));
+        Register(new OrchestrionPlayListSelectWindowHook(Database, Services));
         Register(UnlocksHook = new UnlocksHook(Services.Sheets, Database, DirtyListener));
     }
-
-    readonly List<IHookableElement> hookableElements = new List<IHookableElement>();
-
-    void Register(IHookableElement element)
+    
+    private void Init()
     {
-        hookableElements.Add(element);
-        element?.Init();
+        foreach (IHookableElement hookableElement in _hookableElements)
+        {
+            hookableElement.Init();
+        }
+    }
+
+    private void Register(IHookableElement element)
+    {
+        _hookableElements.Add(element);
     }
 
     public void Dispose()
     {
-        foreach (IHookableElement hookableElement in hookableElements)
+        foreach (IHookableElement hookableElement in _hookableElements)
         {
             try
             {
@@ -61,7 +70,7 @@ internal class HookHandler : IHookHandler
             }
             catch (Exception e)
             {
-                PluginHandlers.PluginLog.Error(e, "Failed to dispose of a hook.");
+                PluginHandlers.PluginLog.Error(e, "Failed to dispose of a hook. " + hookableElement.GetType().Name);
             }
         }
     }

@@ -20,12 +20,12 @@ internal class AcquiryWindow : AcquisitionWindow
     protected override Vector2 DefaultSize { get; } = new Vector2(600, 842);
     protected override bool HasHeaderBar { get; } = true;
 
-    readonly IDatabase Database;
-    readonly IAcquirerHandler AcquirerHandler;
-    readonly ILodestoneNetworker LodestoneNetworker;
-    readonly IDirtyListener DirtyListener;
+    private readonly IDatabase           Database;
+    private readonly IAcquirerHandler    AcquirerHandler;
+    private readonly ILodestoneNetworker LodestoneNetworker;
+    private readonly IDirtyListener      DirtyListener;
 
-    float BarSize => 30 * ImGuiHelpers.GlobalScale;
+    private float BarSize => 30 * ImGuiHelpers.GlobalScale;
 
     string sessionTokenInput = string.Empty;
 

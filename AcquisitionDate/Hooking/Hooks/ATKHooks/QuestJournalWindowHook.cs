@@ -1,12 +1,9 @@
 using System.Runtime.InteropServices;
-using Acquisition.PetNicknames.Hooking;
-using AcquisitionDate.Database.Enums;
 using AcquisitionDate.Database.Interfaces;
 using AcquisitionDate.Services.Interfaces;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AcquisitionDate.Hooking.Hooks.ATKHooks;
 
@@ -21,7 +18,7 @@ internal unsafe class QuestJournalWindowHook : DateTextHook
         PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PostRequestedUpdate, "Journal", OnRefresh);
     }
 
-    protected override void OnDispose()
+    public override void Dispose()
     {
         PluginHandlers.AddonLifecycle.UnregisterListener(OnRefresh);
     }
@@ -68,12 +65,4 @@ internal unsafe class QuestJournalWindowHook : DateTextHook
     
     protected override bool HandleConfig(Configuration configuration) 
         => configuration.DrawDatesOnQuestJournal;
-
-    // TODO: Remove VVVV
-    
-    protected override IDatableList GetList(IDatableData userData)
-        => userData.GetDateList(AcquirableDateType.Quest);
-
-    protected override void OnHookDetour(BaseNode baseNode, ref AtkUnitBase* baseaddon)
-    { }
 }

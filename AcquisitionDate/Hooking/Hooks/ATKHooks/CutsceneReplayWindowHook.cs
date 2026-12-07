@@ -1,5 +1,4 @@
-﻿using Acquisition.PetNicknames.Hooking;
-using AcquisitionDate.Database.Enums;
+﻿using AcquisitionDate.Database.Enums;
 using AcquisitionDate.Database.Interfaces;
 using AcquisitionDate.Hooking.Enums;
 using AcquisitionDate.Hooking.Structs;
@@ -40,7 +39,7 @@ internal unsafe class CutsceneReplayWindowHook : DateTextHook
         PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, "AddonCutSceneReplayDetail", OnFinalize);
     }
 
-    protected override void OnDispose()
+    public override void Dispose()
     {
         GetJournalCategoryRowHook.Dispose();
         
@@ -116,15 +115,6 @@ internal unsafe class CutsceneReplayWindowHook : DateTextHook
         _cutsceneReplayDateResNode.IsVisible = draw;
     }
     
-    
     protected override bool HandleConfig(Configuration configuration) 
         => configuration.DrawDatesOnCutsceneReplay;
-    
-    // TODO: PENDING REMOVAL VVVV
-    
-    protected override IDatableList GetList(IDatableData userData) 
-        => userData.GetDateList(AcquirableDateType.Quest);
-
-    protected override void OnHookDetour(BaseNode baseNode, ref AtkUnitBase* baseaddon)
-    { }
 }

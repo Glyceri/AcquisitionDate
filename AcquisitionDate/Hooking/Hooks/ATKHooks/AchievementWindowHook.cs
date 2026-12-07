@@ -1,5 +1,4 @@
 ﻿using System.Linq;
-using Acquisition.PetNicknames.Hooking;
 using AcquisitionDate.Database.Enums;
 using AcquisitionDate.Database.Interfaces;
 using AcquisitionDate.Nodes;
@@ -26,7 +25,7 @@ internal unsafe class AchievementWindowHook : DateTextHook
         PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PostUpdate, "Achievement", OnAchievementUpdate);
     }
 
-    protected override void OnDispose()
+    public override void Dispose()
     {
         PluginHandlers.AddonLifecycle.UnregisterListener(OnAchievementUpdate);
     }
@@ -142,12 +141,4 @@ internal unsafe class AchievementWindowHook : DateTextHook
         
         return draw;
     }
-
-    // Pending removal VVVV
-    
-    protected override IDatableList GetList(IDatableData userData) 
-        => userData.GetDateList(AcquirableDateType.Achievement);
-    
-    protected override unsafe void OnHookDetour(BaseNode baseNode, ref AtkUnitBase* baseAddon)
-        { }
 }

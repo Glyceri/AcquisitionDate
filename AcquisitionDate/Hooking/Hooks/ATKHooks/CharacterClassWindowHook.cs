@@ -1,5 +1,4 @@
 ﻿using System;
-using Acquisition.PetNicknames.Hooking;
 using AcquisitionDate.Database.Interfaces;
 using AcquisitionDate.Services.Interfaces;
 using Dalamud.Game.Addon.Lifecycle;
@@ -15,7 +14,7 @@ namespace AcquisitionDate.Hooking.Hooks.ATKHooks;
 
 internal unsafe class CharacterClassWindowHook : DateTextHook
 {
-    private CharacterClassResNode? CharacterClassResNode;
+    private CharacterClassResNode? _characterClassResNode;
     
     public CharacterClassWindowHook(IDatabase database, IAcquisitionServices services)
         : base(database, services) 
@@ -29,7 +28,7 @@ internal unsafe class CharacterClassWindowHook : DateTextHook
         PluginHandlers.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize,      "CharacterClass", FinalizeCharacterClass);
     }
     
-    protected override void OnDispose()
+    public override void Dispose()
     {
         PluginHandlers.AddonLifecycle.UnregisterListener(OnReceiveEventCharacterClass);
         PluginHandlers.AddonLifecycle.UnregisterListener(OnReceiveEventCharacter);
@@ -42,13 +41,13 @@ internal unsafe class CharacterClassWindowHook : DateTextHook
     
     private void SetupCharacterClass(AddonEvent addonEvent, AddonArgs addonArgs)
     {
-        CharacterClassResNode = new CharacterClassResNode();
-        CharacterClassResNode.AttachNode((AtkUnitBase*)addonArgs.Addon.Address);
+        _characterClassResNode = new CharacterClassResNode();
+        _characterClassResNode.AttachNode((AtkUnitBase*)addonArgs.Addon.Address);
     }
     
     private void FinalizeCharacterClass(AddonEvent addonEvent, AddonArgs addonArgs)
     {
-        CharacterClassResNode = null;
+        _characterClassResNode = null;
     }
     
     private void OnReceiveEventCharacter(AddonEvent addonEvent, AddonArgs addonArgs)
@@ -93,7 +92,7 @@ internal unsafe class CharacterClassWindowHook : DateTextHook
     
     private void HandleMouseIn(AddonCharacterClass* addonCharacterClass, int classIndex)
     {
-        if (CharacterClassResNode == null)
+        if (_characterClassResNode == null)
         {
             return;
         }
@@ -103,9 +102,9 @@ internal unsafe class CharacterClassWindowHook : DateTextHook
             return;
         }
         
-        bool drew = DrawDateString(CharacterClassResNode.DateTextNode.Node, DrawTextFlags.None, AcquirableDateType.ClassLVL, classJobIndex);
+        bool drew = DrawDateString(_characterClassResNode.DateTextNode.Node, DrawTextFlags.None, AcquirableDateType.ClassLVL, classJobIndex);
         
-        CharacterClassResNode.IsVisible = (addonCharacterClass->ClassEntries[classIndex].Level > 0 && drew);
+        _characterClassResNode.IsVisible = (addonCharacterClass->ClassEntries[classIndex].Level > 0 && drew);
     }
 
     private bool GetClassJob(AddonCharacterClass* addonCharacterClass, int classIndex, out uint classJobIndex)
@@ -159,16 +158,11 @@ internal unsafe class CharacterClassWindowHook : DateTextHook
     
     private void HandleMouseOut()
     {
-        CharacterClassResNode?.IsVisible = false;
+        _characterClassResNode?.IsVisible = false;
     }
     
     private void HandleTab(AddonCharacter* addonCharacter, bool isCharacterTab)
     {
         addonCharacter->WindowNode->SetScaleY(isCharacterTab ? 1.02f : 1.0f);
     }
-    
-    protected override IDatableList GetList(IDatableData userData) 
-        => userData.GetDateList(AcquirableDateType.ClassLVL);
-
-    protected override void OnHookDetour(BaseNode baseNode, ref AtkUnitBase* baseAddon) { }
 }
