@@ -58,7 +58,7 @@ public sealed class AcquisitionDatePlugin : IAsyncDalamudPlugin
         Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "Unknown Version";
 
         await PluginHandlers.Initialise(PluginInterface, this);
-        Services = new AcquisitionSevices();
+        Services = new AcquisitionServices();
 
         await KamiToolKitLibrary.InitializeAsync(PluginInterface, "Acquisition Date");
         

@@ -8,7 +8,7 @@ using Dalamud.Utility;
 
 namespace AcquisitionDate.Hooking.Hooks;
 
-internal unsafe abstract class DateTextHook : HookableElement
+internal abstract unsafe class DateTextHook : HookableElement
 {
     protected readonly IDatabase            Database;
     protected readonly IAcquisitionServices Services;

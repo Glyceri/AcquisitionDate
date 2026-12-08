@@ -31,6 +31,8 @@ internal class HookHandler : IHookHandler
 
     private void _Register()
     {
+        Register(new JournalDetailHook(Services));  // Should be first because im cringe and lazy
+        
         Register(new AchievementWindowHook(Database, Services));
         Register(new QuestJournalWindowHook(Database, Services));
         Register(new CutsceneReplayWindowHook(Database, Services));
