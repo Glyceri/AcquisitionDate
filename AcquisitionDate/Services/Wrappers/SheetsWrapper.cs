@@ -9,15 +9,6 @@ namespace AcquisitionDate.Services.Wrappers;
 
 internal class SheetsWrapper : ISheets
 {
-    public Quest[] AllQuests => Quests.ToArray();
-    public Item[] AllItems => Items.ToArray();
-    public Achievement[] AllAchievements => Achievements.ToArray();
-    public ContentFinderCondition[] AllContentFinderConditions => ContentFinderConditions.ToArray();
-    public FishParameter[] AllFishies => Fishies.ToArray();
-    public SpearfishingItem[] AllSpearFishies => SpearFishies.ToArray();
-    public ClassJob[] AllClassJobs => ClassJobs.ToArray();
-    public Emote[] AllEmotes => Emotes.ToArray();
-
     readonly ExcelSheet<World>                      Worlds;
     readonly ExcelSheet<Quest>                      Quests;
     readonly ExcelSheet<Achievement>                Achievements;
@@ -54,44 +45,73 @@ internal class SheetsWrapper : ISheets
         Emotes                      = PluginHandlers.DataManager.GetExcelSheet<Emote>();
         JournalCategories           = PluginHandlers.DataManager.GetExcelSheet<JournalCategory>();
     }
+    
+    public Quest[] AllQuests 
+        => Quests.ToArray();
+    
+    public Item[] AllItems 
+        => Items.ToArray();
+    
+    public Achievement[] AllAchievements 
+        => Achievements.ToArray();
+    
+    public ContentFinderCondition[] AllContentFinderConditions 
+        => ContentFinderConditions.ToArray();
+    
+    public FishParameter[] AllFishies 
+        => Fishies.ToArray();
+    
+    public SpearfishingItem[] AllSpearFishies 
+        => SpearFishies.ToArray();
+    
+    public ClassJob[] AllClassJobs 
+        => ClassJobs.ToArray();
+    
+    public Emote[] AllEmotes 
+        => Emotes.ToArray();
+    
+    
+    public Glasses? GetGlassesByName(string name)
+        => Glasses.FirstOrDefault(g => string.Equals(g.Name.ExtractText(), name, System.StringComparison.InvariantCultureIgnoreCase));
+    
+    public Glasses? GetGlassesByIconId(uint iconId)
+        => Glasses.FirstOrDefault(g => g.Icon == (int)iconId);
+    
+    public Glasses? GetGlassesById(uint id)
+        => Glasses.GetRowOrDefault(id);
+    
+    public Ornament? GetOrnamentByName(string name)
+        => Ornaments.FirstOrDefault(g => string.Equals(g.Singular.ExtractText(), name, System.StringComparison.InvariantCultureIgnoreCase));
+    
+    public Ornament? GetOrnamentByIconId(uint iconId)
+        => Ornaments.FirstOrDefault(g => g.Icon == (int)iconId);
+    
+    public Ornament? GetOrnamentById(uint id)
+        => Ornaments.GetRowOrDefault(id);
+    
+    public Orchestrion? GetOrchestrionByName(string name)
+        => Orchestrions.FirstOrDefault(o => string.Equals(name, o.Name.ExtractText(), StringComparison.InvariantCultureIgnoreCase));
 
-    public Adventure? GetAdventureByIndex(uint index)
-    {
-        int curIndex = -1;
-        foreach (Adventure adventure in Vistas)
-        {
-            curIndex++;
-            if (curIndex != index) continue;
+    public Achievement? GetAchievementById(uint id)
+        => Achievements.GetRowOrDefault(id);
 
-            return adventure;
-        }
+    public Mount? GetMount(uint id)
+        => Mounts.GetRowOrDefault(id);
 
-        return null;
-    }
+    public Orchestrion? GetOrchestrionById(uint id)
+        => Orchestrions.GetRowOrDefault(id);
 
+    public Emote? GetEmoteById(uint id)
+        => Emotes.GetRowOrDefault(id);
+
+    public JournalCategory? GetJournalCategory(uint index)
+        => JournalCategories.GetRowOrDefault(index);
+    
     public ClassJob? GetClassJob(uint id)
-    {
-        foreach (ClassJob classJob in ClassJobs)
-        {
-            if (classJob.RowId != id) continue;
+        => ClassJobs.GetRowOrDefault(id);
 
-            return classJob;
-        }
-
-        return null;
-    }
-
-    public ContentFinderCondition? GetContentFinderCondition(ushort id)
-    {
-        foreach (ContentFinderCondition contentFinderCondition in ContentFinderConditions)
-        {
-            if (contentFinderCondition.RowId != id) continue;
-
-            return contentFinderCondition;
-        }
-
-        return null;
-    }
+    public ContentFinderCondition? GetContentFinderCondition(uint id)
+        => ContentFinderConditions.GetRowOrDefault(id);
 
     public Companion? GetCompanion(uint id)
         => Companions.GetRowOrDefault(id);
@@ -101,6 +121,31 @@ internal class SheetsWrapper : ISheets
 
     public Companion? GetCompanionByName(string name)
         => Companions.FirstOrDefault(c => string.Equals(c.Singular.ExtractText(), name, StringComparison.InvariantCultureIgnoreCase));
+    
+    public Quest? GetQuest(uint id)
+        => Quests.GetRowOrDefault(id);
+    
+    public string? GetWorldName(ushort worldId)
+        => Worlds.GetRowOrDefault(worldId)?.InternalName.ExtractText();
+    
+    public Adventure? GetAdventureByIndex(uint index)
+    {
+        int curIndex = -1;
+        
+        foreach (Adventure adventure in Vistas)
+        {
+            curIndex++;
+            
+            if (curIndex != index)
+            {
+                continue;
+            }
+
+            return adventure;
+        }
+
+        return null;
+    }
     
     public Achievement? GetAchievement(string name)
     {
@@ -137,18 +182,6 @@ internal class SheetsWrapper : ISheets
         return null;
     }
 
-    public Quest? GetQuest(uint id)
-    {
-        foreach (Quest quest in Quests)
-        {
-            if (quest.RowId != id) continue;
-
-            return quest;
-        }
-
-        return null;
-    }
-
     public Quest? GetQuest(string name)
     {
         foreach (Quest quest in Quests)
@@ -167,7 +200,7 @@ internal class SheetsWrapper : ISheets
         return null;
     }
 
-    public uint? GetWorldID(string worldName)
+    public uint? GetWorldId(string worldName)
     {
         foreach (World world in Worlds)
         {
@@ -178,14 +211,6 @@ internal class SheetsWrapper : ISheets
         }
 
         return null;
-    }
-
-    public string? GetWorldName(ushort worldID)
-    {
-        World? world = Worlds.GetRow(worldID);
-        if (world == null) return null;
-
-        return world.Value.InternalName.ExtractText();
     }
 
     public Mount? GetMountByName(string name)
@@ -200,80 +225,4 @@ internal class SheetsWrapper : ISheets
 
         return null;
     }
-
-    public Glasses? GetGlassesByName(string name)
-        => Glasses.FirstOrDefault(g => string.Equals(g.Name.ExtractText(), name, System.StringComparison.InvariantCultureIgnoreCase));
-    
-    public Glasses? GetGlassesByIconId(uint iconId)
-        => Glasses.FirstOrDefault(g => g.Icon == (int)iconId);
-    
-    public Glasses? GetGlassesById(uint id)
-        => Glasses.GetRowOrDefault(id);
-    
-    public Ornament? GetOrnamentByName(string name)
-        => Ornaments.FirstOrDefault(g => string.Equals(g.Singular.ExtractText(), name, System.StringComparison.InvariantCultureIgnoreCase));
-    
-    public Ornament? GetOrnamentByIconId(uint iconId)
-        => Ornaments.FirstOrDefault(g => g.Icon == (int)iconId);
-    
-    public Ornament? GetOrnamentById(uint id)
-        => Ornaments.GetRowOrDefault(id);
-    
-    public Orchestrion? GetOrchestrionByName(string name)
-        => Orchestrions.FirstOrDefault(o => string.Equals(name, o.Name.ExtractText(), StringComparison.InvariantCultureIgnoreCase));
-
-    public ContentFinderCondition? GetContentFinderConditionByName(string name)
-    {
-        foreach (ContentFinderCondition content in ContentFinderConditions)
-        {
-            string mName = content.Name.ExtractText();
-            if (!mName.Equals(name, System.StringComparison.InvariantCultureIgnoreCase)) continue;
-
-            return content;
-        }
-
-        return null;
-    }
-
-    public Achievement? GetAchievementByID(uint id)
-    {
-        foreach (Achievement achievement in Achievements)
-        {
-            if (achievement.RowId != id) continue;
-
-            return achievement;
-        }
-
-        return null;
-    }
-
-    public Mount? GetMount(uint id)
-        => Mounts.GetRowOrDefault(id);
-
-    public Orchestrion? GetOrchestrionByID(uint id)
-    {
-        foreach (Orchestrion orchestrion in Orchestrions)
-        {
-            if (orchestrion.RowId != id) continue;
-
-            return orchestrion;
-        }
-
-        return null;
-    }
-
-    public Emote? GetEmoteByID(uint id)
-    {
-        foreach (Emote emote in Emotes)
-        {
-            if (emote.RowId != id) continue;
-
-            return emote;
-        }
-
-        return null;
-    }
-
-    public JournalCategory? GetJournalCategory(uint index)
-        => JournalCategories.GetRowOrDefault(index);
 }

@@ -157,17 +157,17 @@ internal class AcquisitionDebugWindow : AcquisitionWindow
                 }
                 DrawUser(entry);
                 ImGui.Indent();
-                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Achievement), "Achievements", (id) => Services.Sheets.GetAchievementByID(id)?.Name.ExtractText() ?? "[Unknown]");
+                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Achievement), "Achievements", (id) => Services.Sheets.GetAchievementById(id)?.Name.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Quest), "Quests", (id) => Services.Sheets.GetQuest(id)?.Name.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Minion), "Minions", (id) => Services.Sheets.GetCompanion((ushort)id)?.Singular.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Mount), "Mounts", (id) => Services.Sheets.GetMount(id)?.Singular.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.ClassLVL), "Levels", (id) => $"{id}");
 
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Facewear), "Facewear", (id) => Services.Sheets.GetGlassesById(id)?.Singular.ExtractText() ?? "[Unknown]");
-                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Orchestrion), "Orchestrion Roll", (id) => Services.Sheets.GetOrchestrionByID(id)?.Name.ExtractText() ?? "[Unknown]");
+                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Orchestrion), "Orchestrion Roll", (id) => Services.Sheets.GetOrchestrionById(id)?.Name.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Card), "Cards", (id) => $"{id}");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Fashion), "Fashion", (id) => Services.Sheets.GetOrnamentById(id)?.Singular.ExtractText() ?? "[Unknown]");
-                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Duty), "Duties", (id) => Services.Sheets.GetContentFinderCondition((ushort)id)?.Name.ExtractText() ?? "[Unknown]");
+                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Duty), "Duties", (id) => $"{id} " + Services.Sheets.GetContentFinderCondition((ushort)id)?.Name.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Fishing), "Fishing", (id) => $"{id}");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Incognita), "Sightseeing List", (id) => Services.Sheets.GetAdventureByIndex(id)?.Name.ExtractText() ?? "[Unknown]");
 

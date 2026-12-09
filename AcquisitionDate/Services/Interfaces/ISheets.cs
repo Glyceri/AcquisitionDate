@@ -4,23 +4,23 @@ namespace AcquisitionDate.Services.Interfaces;
 
 internal interface ISheets
 {
-    Quest[] AllQuests { get; }
-    Item[] AllItems { get; }
-    Achievement[] AllAchievements { get; }
+    Quest[]                  AllQuests                  { get; }
+    Item[]                   AllItems                   { get; }
+    Achievement[]            AllAchievements            { get; }
     ContentFinderCondition[] AllContentFinderConditions { get; }
-    FishParameter[] AllFishies { get; }
-    SpearfishingItem[] AllSpearFishies { get; }
-    ClassJob[] AllClassJobs { get; }
-    Emote[] AllEmotes { get; }
+    FishParameter[]          AllFishies                 { get; }
+    SpearfishingItem[]       AllSpearFishies            { get; }
+    ClassJob[]               AllClassJobs               { get; }
+    Emote[]                  AllEmotes                  { get; }
 
-    string? GetWorldName(ushort worldID);
-    uint? GetWorldID(string worldName);
+    string? GetWorldName(ushort worldId);
+    uint? GetWorldId(string worldName);
 
     Quest? GetQuest(string name, string journalGroup);
     Quest? GetQuest(string name);
     Quest? GetQuest(uint id);
     Achievement? GetAchievement(string name);
-    Achievement? GetAchievementByID(uint id);
+    Achievement? GetAchievementById(uint id);
     
     Companion? GetCompanion(uint id);
     Companion? GetCompanionByIcon(uint icon);
@@ -36,11 +36,12 @@ internal interface ISheets
     Ornament? GetOrnamentById(uint id);
     Ornament? GetOrnamentByIconId(uint iconId);
     Orchestrion? GetOrchestrionByName(string name);
-    Orchestrion? GetOrchestrionByID(uint id);
-    ContentFinderCondition? GetContentFinderCondition(ushort id);
-    ContentFinderCondition? GetContentFinderConditionByName(string name);
+    Orchestrion? GetOrchestrionById(uint id);
+    
+    ContentFinderCondition? GetContentFinderCondition(uint id);
+
     ClassJob? GetClassJob(uint id);
     Adventure? GetAdventureByIndex(uint index);
-    Emote? GetEmoteByID(uint id);
+    Emote? GetEmoteById(uint id);
     JournalCategory? GetJournalCategory(uint index);
 }

@@ -46,6 +46,8 @@ internal class HookHandler : IHookHandler
         Register(new OrchestrionWindowHook(Database, Services));
         Register(new OrchestrionInnWindowHook(Database, Services));
         Register(new OrchestrionPlayListSelectWindowHook(Database, Services));
+        Register(new ContentsFinderWindowHook(Database, Services));
+        Register(new RaidFinderWindowHook(Database, Services));
         Register(UnlocksHook = new UnlocksHook(Services.Sheets, Database, DirtyListener));
     }
     

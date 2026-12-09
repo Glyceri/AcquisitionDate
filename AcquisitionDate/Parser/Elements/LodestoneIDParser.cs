@@ -67,7 +67,7 @@ internal class LodestoneIDParser : IAcquistionParserElement<LodestoneParseData>
 
             string worldName = splitArr[0];
 
-            uint? worldID = Sheets.GetWorldID(worldName);
+            uint? worldID = Sheets.GetWorldId(worldName);
             if (worldID == null) continue;
 
             HtmlNode? linkNode = HtmlParserHelper.GetNode(entryNode, "entry__link");

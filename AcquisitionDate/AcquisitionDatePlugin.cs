@@ -91,24 +91,24 @@ public sealed class AcquisitionDatePlugin : IAsyncDalamudPlugin
     {
         await KamiToolKitLibrary.DisposeAsync();
         
-        SafeDispose(NetworkClient.Dispose);
-        SafeDispose(ImageReader.Dispose);
-        SafeDispose(ImageDatabase.Dispose);
-        SafeDispose(AcquistionParser.Dispose);
-        SafeDispose(CommandHandler.Dispose);
-        SafeDispose(HookHandler.Dispose);
-        SafeDispose(WindowHandler.Dispose);
-        SafeDispose(UpdateHandler.Dispose);
-        SafeDispose(SaveHandler.Dispose);
-        SafeDispose(AcquirerHandler.Dispose);
-        SafeDispose(LodestoneNetworker.Dispose);
+        SafeDispose(NetworkClient);
+        SafeDispose(ImageReader);
+        SafeDispose(ImageDatabase);
+        SafeDispose(AcquistionParser);
+        SafeDispose(CommandHandler);
+        SafeDispose(HookHandler);
+        SafeDispose(WindowHandler);
+        SafeDispose(UpdateHandler);
+        SafeDispose(SaveHandler);
+        SafeDispose(AcquirerHandler);
+        SafeDispose(LodestoneNetworker);
     }
 
-    private void SafeDispose(Action disposeAction)
+    private void SafeDispose(IDisposable disposable)
     {
         try
         {
-            disposeAction.Invoke();
+            disposable.Dispose();
         }
         catch (Exception ex)
         {

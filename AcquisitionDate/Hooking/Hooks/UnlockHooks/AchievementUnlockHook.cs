@@ -83,7 +83,7 @@ internal unsafe class AchievementUnlockHook : UnlockHook
             return;
         }
 
-        PluginHandlers.PluginLog.Information($"Detected Acquired Achievement with ID: [{achievementId}].{Environment.NewLine}This achievement has the name: [{Sheets.GetAchievementByID(achievementId)?.Name.ToDalamudString().TextValue ?? "No achievement name found."}].");
+        PluginHandlers.PluginLog.Information($"Detected Acquired Achievement with ID: [{achievementId}].{Environment.NewLine}This achievement has the name: [{Sheets.GetAchievementById(achievementId)?.Name.ToDalamudString().TextValue ?? "No achievement name found."}].");
 
         Database.GetLocalUser()?.GetDateList(AcquirableDateType.Achievement).SetDate(achievementId, DateTime.Now, AcquiredDateType.Manual);
     }

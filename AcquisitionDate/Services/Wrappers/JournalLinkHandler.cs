@@ -42,7 +42,7 @@ internal unsafe class JournalLinkHandler : IJournalLinkHandler
     {
         Log.Log("Register Journal: " + id);
         
-        if (!_journals.TryAdd(id, journal))
+        if (_journals.TryAdd(id, journal))
         {
             return;
         }

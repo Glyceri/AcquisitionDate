@@ -23,7 +23,7 @@ internal class AchievementTab : DataTab
 
             if (currentDate == null) continue;
 
-            LabledLabel.Draw("Achievement:", Sheets.GetAchievementByID(id)?.Name.ExtractText() ?? string.Empty, new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 35 * ImGuiHelpers.GlobalScale));
+            LabledLabel.Draw("Achievement:", Sheets.GetAchievementById(id)?.Name.ExtractText() ?? string.Empty, new System.Numerics.Vector2(ImGui.GetContentRegionAvail().X, 35 * ImGuiHelpers.GlobalScale));
         }
     }
 }
