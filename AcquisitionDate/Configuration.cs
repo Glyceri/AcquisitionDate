@@ -18,6 +18,7 @@ internal class Configuration : IPluginConfiguration
     public bool ShowPlaceholderDates = true;
     public int  FetchDelaySeconds    = 0;
     public bool ShowDatesFromAlts    = true;
+    public bool AlwaysShowLowestAlt  = true;
 
     // UI
 
@@ -66,14 +67,17 @@ internal class Configuration : IPluginConfiguration
         CurrentInitialise();
     }
 
-    void CurrentInitialise()
+    private void CurrentInitialise()
     {
         SerializableUsers ??= [];
     }
 
     public void Save()
     {
-        if (!hasSetUp) return;
+        if (!hasSetUp)
+        {
+            return;
+        }
 
         SerializableUsers = Database!.SerializeDatabase();
 
@@ -116,7 +120,8 @@ internal class Configuration : IPluginConfiguration
         return parseString;
     }
 
-    string UnsanitizedDateParseString() => DateType switch
+    private string UnsanitizedDateParseString() 
+        => DateType switch
     {
         1 => "MM^dd^yyyy",      // Month / Day   / Year
         2 => "yyyy^MM^dd",      // Year  / Month / Day
@@ -157,7 +162,7 @@ internal class Configuration : IPluginConfiguration
         );
 
     [JsonIgnore]
-    float UnclampedFetchDelayInSeconds =>
+    private float UnclampedFetchDelayInSeconds =>
         FetchDelaySeconds * 0.5f + 1.5f;
 
     [JsonIgnore]
@@ -173,6 +178,5 @@ internal class Configuration : IPluginConfiguration
         $"5s",
     ];
     
-   
     #endregion
 }

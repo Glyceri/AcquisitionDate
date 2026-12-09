@@ -111,7 +111,7 @@ internal unsafe class ContentsFinderWindowHook : DateTextHook
         }
         
         uint contentId = cfCondition.Value.Content.RowId;
-        bool draw      = DrawDateString(registration.JournalDetailNode.DateTextNode, DrawTextFlags.None, AcquirableDateType.Duty, contentId);
+        bool draw      = DrawDateString(registration.JournalDetailNode.DateTextNode, registration.JournalDetailNode.AltNameNode, DrawTextFlags.AllowAlts, AcquirableDateType.Duty, contentId);
 
         registration.JournalDetailNode.IsVisible = draw;
     }

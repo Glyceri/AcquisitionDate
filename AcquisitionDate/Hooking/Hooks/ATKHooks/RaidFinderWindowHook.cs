@@ -48,7 +48,7 @@ internal unsafe class RaidFinderWindowHook : DateTextHook
             return;
         }
         
-        bool draw = DrawDateString(registration.JournalDetailNode.DateTextNode, DrawTextFlags.None, AcquirableDateType.Duty, (uint)agentContentsFinder->InterfaceSub.SelectedDutyId);
+        bool draw = DrawDateString(registration.JournalDetailNode.DateTextNode, registration.JournalDetailNode.AltNameNode, DrawTextFlags.AllowAlts, AcquirableDateType.Duty, (uint)agentContentsFinder->InterfaceSub.SelectedDutyId);
         
         registration.JournalDetailNode.IsVisible = draw;
     }

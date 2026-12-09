@@ -158,7 +158,7 @@ internal class AcquisitionDebugWindow : AcquisitionWindow
                 DrawUser(entry);
                 ImGui.Indent();
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Achievement), "Achievements", (id) => Services.Sheets.GetAchievementById(id)?.Name.ExtractText() ?? "[Unknown]");
-                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Quest), "Quests", (id) => Services.Sheets.GetQuest(id)?.Name.ExtractText() ?? "[Unknown]");
+                DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Quest), "Quests", (id) => $"{id} " + Services.Sheets.GetQuest(id)?.Name.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Minion), "Minions", (id) => Services.Sheets.GetCompanion((ushort)id)?.Singular.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.Mount), "Mounts", (id) => Services.Sheets.GetMount(id)?.Singular.ExtractText() ?? "[Unknown]");
                 DrawDatableList(entry, entry.GetDateList(AcquirableDateType.ClassLVL), "Levels", (id) => $"{id}");

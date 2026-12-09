@@ -9,12 +9,16 @@ internal class JournalDetailNode : ResNode
 {
     public readonly TextNode LabelNode;
     public readonly TextNode DateTextNode;
+    public readonly TextNode AltNameNode;
     
+    private bool _currentState = false;
+    private bool _lastState    = true;
+
     public JournalDetailNode()
     {
-        Size      = new Vector2(280, 14);
-        Position  = new Vector2(260, 100);
-        IsVisible = false;
+        Size          = new Vector2(600, 18);
+        Position      = new Vector2(40, 102);
+        IsVisible     = false;
         
         LabelNode = new TextNode
         {
@@ -40,5 +44,18 @@ internal class JournalDetailNode : ResNode
             FontType         = FontType.Axis,
         };
         DateTextNode.AttachNode(this);
+        
+        AltNameNode  = new TextNode
+        {
+            Position         = new Vector2(320, 2),
+            Size             = new Vector2(80, 18),
+            AlignmentType    = AlignmentType.Right,
+            String           = string.Empty,
+            TextColor        = new Vector4(0.2f, 0.2f, 0.2f, 1.0f),
+            TextFlags        = TextFlags.None,
+            FontSize         = 11,
+            FontType         = FontType.Axis,
+        };
+        AltNameNode.AttachNode(this);
     }
 }

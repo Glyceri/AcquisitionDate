@@ -108,6 +108,15 @@ internal unsafe class CutsceneReplayWindowHook : DateTextHook
         if (dataType == JournalCategoryDataType.Duty)
         {
             dateType = AcquirableDateType.Duty;
+            
+            ContentFinderCondition? condition = Services.Sheets.GetContentFinderCondition(id);
+            
+            if (condition == null)
+            {
+                return;
+            }
+            
+            id = condition.Value.Content.RowId;
         }
         
         bool draw = DrawDateString(_cutsceneReplayDateResNode.DateTextNode, DrawTextFlags.None, dateType, id);

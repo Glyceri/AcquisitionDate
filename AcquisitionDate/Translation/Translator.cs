@@ -49,6 +49,7 @@ internal static class Translator
         { "Config.Toggle",                      "Quick Buttons toggle instead of open." },
         { "Config.Kofi",                        "Show Ko-fi Button." },
         { "Config.DrawAlts",                    "Show Dates for Alt-Accounts if they are available." },
+        { "Config.DrawAltsLowest",              "Always show the earliest available date, even if achieved on an alt." },
 
         { "Kofi.Title",                         "Ko-fi" },
         { "Kofi.Line1",                         "This is about real life money." },

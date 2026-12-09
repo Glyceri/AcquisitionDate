@@ -1,14 +1,18 @@
-using System.Runtime.InteropServices;
+using AcquisitionDate.Database.Enums;
 using AcquisitionDate.Database.Interfaces;
+using AcquisitionDate.Services.Helpers;
 using AcquisitionDate.Services.Interfaces;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
-using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using Lumina.Excel.Sheets;
 
 namespace AcquisitionDate.Hooking.Hooks.ATKHooks;
 
 internal unsafe class QuestJournalWindowHook : DateTextHook
 {
+    private const uint SelectedQuestIdIndex = 1750;
+    
     public QuestJournalWindowHook(IDatabase database, IAcquisitionServices services)
         : base(database, services)
         { }
@@ -25,42 +29,49 @@ internal unsafe class QuestJournalWindowHook : DateTextHook
     
     private void OnRefresh(AddonEvent addonEvent, AddonArgs addonArgs)
     {
-        AgentQuestJournal* questJournal = (AgentQuestJournal*)AgentModule.Instance()->GetAgentByInternalId(AgentId.QuestJournal);
+        AtkUnitBase* addonJournal = (AtkUnitBase*)addonArgs.Addon.Address;
         
-        if (questJournal == null)
+        if (addonJournal == null)
         {
             return;
         }
         
-        if (!questJournal->IsDisplayingCompletedQuests)
+        if (!Services.JournalLinkHandler.GetJournal(addonJournal, out JournalDetailRegistration? journalDetail))
         {
-            if (questJournal->SelectedQuestType != 1)
-            {
-                return;
-            }
-            
-            // TODO: Draw text using: questJournal->SelectedQuestId (Disallow ????, but do allow alts)
-        }
-        else
-        {
-            // TODO: Already finished. (I dont know how to get the selected quest type from here yet...
+            return;
         }
         
-        MyAgentQuestJournal* myAgentQuestJournal = (MyAgentQuestJournal*)questJournal;
+        journalDetail.JournalDetailNode.IsVisible = false;
         
-        Services.PetLog.LogFatal((nint)questJournal);
+        NumberArrayData* numberArrayData = AtkStage.Instance()->GetNumberArrayData(NumberArrayType.Journal);
         
-        Services.PetLog.LogFatal("Quest Type: " + questJournal->SelectedQuestType); // 1 = normal quests, 2 = leves,
-        Services.PetLog.LogFatal("Completed Quest Type: " + myAgentQuestJournal->CompletedQuestType); // 1 = normal quests, 2 = leves,
-        Services.PetLog.LogFatal("Quest Id: " + questJournal->SelectedQuestId);
-        Services.PetLog.LogFatal("Genre: " + questJournal->SelectedGenreIndex);
-    }
-
-    [StructLayout(LayoutKind.Explicit)]
-    struct MyAgentQuestJournal
-    {
-        [FieldOffset(172)]
-        public uint CompletedQuestType;
+        if (numberArrayData == null)
+        {
+            return;
+        }
+        
+        if (numberArrayData->Size <= SelectedQuestIdIndex)
+        {
+            return;
+        }
+        
+        int selectedQuestId = numberArrayData->IntArray[SelectedQuestIdIndex];
+        
+        if (selectedQuestId < 0)
+        {
+            return;
+        }
+        
+        Quest? quest = Services.Sheets.GetQuest((uint)selectedQuestId);
+        
+        if (quest == null)
+        {
+            return;
+        }
+        
+        bool draw = DrawDateString(journalDetail.JournalDetailNode.DateTextNode, journalDetail.JournalDetailNode.AltNameNode, DrawTextFlags.AllowAlts | DrawTextFlags.DisallowQuestionmarks, AcquirableDateType.Quest, quest.Value.RowId);
+        
+        journalDetail.JournalDetailNode.IsVisible = draw;
     }
     
     protected override bool HandleConfig(Configuration configuration) 

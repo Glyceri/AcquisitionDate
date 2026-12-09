@@ -39,44 +39,70 @@ internal class StringBuilder : IStringBuilder
             entriesLength = Math.Min(entriesLength, 1);
         }
         
+        AcquisitionDateTime? currentDateTime = null;
+        TypedDatabaseEntry?  currentEntry    = null;
+        
         for (int i = 0; i < entriesLength; i++)
         {
-            TypedDatabaseEntry entry        = entries[i];
-            UnlockedDate?      unlockedDate = entry.List.GetDate(entryId);
-            
-            if (unlockedDate == null)
-            {
-                continue;
-            }
-            
-            AcquisitionDateTime? dateTime = unlockedDate.Value.GetDateTime();
+            TypedDatabaseEntry   entry        = entries[i];
+            UnlockedDate?        unlockedDate = entry.List.GetDate(entryId);
+            AcquisitionDateTime? dateTime     = unlockedDate?.GetDateTime();
             
             if (dateTime == null)
             {
                 continue;
             }
             
-            if (entry.Data.Name.IsNullOrWhitespace())
+            if (entry.Data.Name.IsNullOrWhitespace() ||
+                entry.Data.HomeworldName.IsNullOrWhitespace())
             {
                 continue;
             }
             
-            if (entry.Data.HomeworldName.IsNullOrWhitespace())
+            if (currentDateTime == null)
+            {
+                currentDateTime = dateTime;
+                currentEntry    = entry;
+            }
+            else
+            {
+                if (currentDateTime.Value.DateTime <= dateTime.Value.DateTime)
+                {
+                    continue;
+                }
+                
+                currentDateTime = dateTime;
+                currentEntry    = entry;
+            }
+            
+            if (drawTextFlags.HasFlag(DrawTextFlags.DisallowEarlyAlts))
+            {
+                break;
+            }
+            
+            if (Configuration.AlwaysShowLowestAlt)
             {
                 continue;
             }
             
-            dateString = dateTime.Value.GetTimeString();
+            break;
+        }
+        
+        if (currentDateTime == null || currentEntry == null)
+        {
+            return !dateString.IsNullOrWhitespace();
+        }
+        
+        dateString = currentDateTime.Value.GetTimeString();
             
-            if (!entry.Data.IsLocalPlayer)
-            {
-                nameString      = entry.Data.Name;
-                homeworldString = entry.Data.HomeworldName;
-            }
-            
+        if (currentEntry.Value.Data.IsLocalPlayer)
+        {
             return true;
         }
         
-        return !dateString.IsNullOrWhitespace();
+        nameString      = currentEntry.Value.Data.Name;
+        homeworldString = currentEntry.Value.Data.HomeworldName;
+            
+        return true;
     }
 }

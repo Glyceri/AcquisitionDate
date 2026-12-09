@@ -123,7 +123,14 @@ internal class SheetsWrapper : ISheets
         => Companions.FirstOrDefault(c => string.Equals(c.Singular.ExtractText(), name, StringComparison.InvariantCultureIgnoreCase));
     
     public Quest? GetQuest(uint id)
-        => Quests.GetRowOrDefault(id);
+    {
+        if (id <= 65536)
+        {
+            id += 65536;
+        }
+        
+        return Quests.GetRowOrDefault(id);
+    }
     
     public string? GetWorldName(ushort worldId)
         => Worlds.GetRowOrDefault(worldId)?.InternalName.ExtractText();

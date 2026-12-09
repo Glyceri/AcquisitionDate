@@ -100,4 +100,5 @@ public enum DrawTextFlags
     None                  = 0,
     DisallowQuestionmarks = 1 << 0,
     AllowAlts             = 1 << 1,
+    DisallowEarlyAlts     = 1 << 2,
 }

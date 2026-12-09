@@ -9,5 +9,5 @@ internal class AcquisitionSettingsSubCommand : AcquisitionSettingsCommand
         { }
     
     public override string CommandCode 
-        => "/acqdsettings";
+        => "/acqsettings";
 }
